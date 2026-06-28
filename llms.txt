@@ -1,0 +1,82 @@
+# @zakkster/lite-camera-max
+
+> Reactive boundary for camera controllers: drive any camera with the lite-camera
+> shape on the lite-raf loop and expose its transform as a signal, so a lite-scene
+> root group (or any reactive consumer) follows it.
+
+reactiveCamera(cam, opts) wraps ANY object shaped like @zakkster/lite-camera --
+`pos` (Float32Array [x,y]), `update(dt, px, py, pvx?, pvy?)`, optional `zoom` --
+so the SAME adapter wraps the free base camera here AND a full
+@zakkster/lite-camera-pro in a demo (pro adds zoom + cinematic methods, reachable
+via the `.camera` handle).
+
+Dependencies: @zakkster/lite-camera (the free base). Peers: @zakkster/lite-signal
+(the view signal) and @zakkster/lite-raf (the loop). ESM only. MIT.
+
+Note: the free base camera is translate-only (pan/follow + basic trauma shake) and
+has NO zoom -- zoom is a lite-camera-pro feature, surfaced when the adapter wraps a
+pro instance.
+
+## The view pulse (one signal, not granular)
+
+Each frame the adapter advances the camera and, IF the transform changed, sets a
+single `view` signal (a reused object, equals:()=>false) to { x, y, zoom }. One read
+per frame, not a fan-out of per-field signals -- when the camera moves, everything
+moves, so granular signals buy nothing. lite-scene reads the view (or x/y/zoom over
+it) and its dirty-list redraws. An idle camera skips the pulse, so it triggers no
+redraw.
+
+## Drive modes
+
+- Default: subscribes to lite-raf's frameDelta. Requires the loop running
+  (startFrames() at app init; browser rAF).
+- { manual: true }: call tick(dtMs) yourself -- fixed-step sims, headless, tests.
+
+A camera is a continuous system, so it does not auto-rest; it runs while started.
+stop()/dispose() to halt.
+
+## Entry points
+
+- createCameraMax(reg) -> { reactiveCamera, createReactiveCamera }   // bind to a registry
+- reactiveCamera(cam, opts?)                                         // wrap any camera
+- createReactiveCamera(viewW, viewH, worldW, worldH, opts?)          // construct base + wrap
+
+## reactiveCamera(cam, { target?, manual? }) -> ReactiveCamera
+
+- target: accessor returning the follow point as [x,y] or {x,y}, read each frame.
+- manual: drive via tick(dtMs) instead of lite-raf.
+
+## ReactiveCamera
+
+- view()            reactive { x, y, zoom }
+- x() / y() / zoom() reactive scalar views over the pulse
+- sceneTransform(vw, vh) -> { x, y, scaleX, scaleY } accessors centering the camera;
+                    spread onto a lite-scene root group
+- setTarget(x, y)   set the follow point (if no target accessor)
+- tick(dtMs)        manual advance
+- start() / stop()  control the lite-raf drive
+- addTrauma(a)      pass-through (if supported)
+- apply(ctx)        pass-through canvas apply (camera's own transform, incl. shake/zoom)
+- camera            the wrapped instance (pro-only methods live here)
+- dispose()         stop + dispose the view signal (auto via onCleanup if owned)
+
+## Wrapping lite-camera-pro in a demo
+
+reactiveCamera works on a CinematicCameraPro instance unchanged (pro has `pos`,
+`update`, `zoom`):
+
+    import { CinematicCameraPro } from "@zakkster/lite-camera-pro";
+    import { reactiveCamera } from "@zakkster/lite-camera-max";
+    const cam = reactiveCamera(new CinematicCameraPro(vw, vh, ww, wh), { target: player });
+    // cam.camera.shakePreset("EXPLOSION"); cam.camera.createSequence()...  (pro features)
+
+Caveat: pro's shake/rotation is applied at draw time in cam.camera.apply(ctx); the
+view pulse carries position + zoom (the deterministic transform). For a scene that
+should also shake, apply that at the render layer or fold the shake offset in
+yourself -- the pulse is the smooth follow transform.
+
+## Zero-GC
+
+A frame advances the camera, compares scalars, and at most sets one signal against
+a reused object -- no allocation (verified: 5,000 frames flat on the engine pool
+counters). Idle frames skip the pulse.

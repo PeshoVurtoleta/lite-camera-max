@@ -1,0 +1,76 @@
+{
+  "name": "@zakkster/lite-camera-max",
+  "version": "1.0.0",
+  "description": "Reactive boundary for lite-camera-shaped cameras: drive a camera on the lite-raf loop and expose its transform as a signal so a lite-scene root group follows it. Generic over the free lite-camera base and lite-camera-pro. Zero-GC view pulse.",
+  "type": "module",
+  "main": "./CameraMax.js",
+  "module": "./CameraMax.js",
+  "types": "./CameraMax.d.ts",
+  "exports": {
+    ".": {
+      "types": "./CameraMax.d.ts",
+      "node": "./CameraMax.js",
+      "import": "./CameraMax.js",
+      "default": "./CameraMax.js"
+    }
+  },
+  "sideEffects": false,
+  "files": [
+    "CameraMax.js",
+    "CameraMax.d.ts",
+    "README.md",
+    "CHANGELOG.md",
+    "llms.txt",
+    "LICENSE.txt"
+  ],
+  "scripts": {
+    "test": "node --test"
+  },
+  "dependencies": {
+    "@zakkster/lite-camera": "^1.0.0"
+  },
+  "peerDependencies": {
+    "@zakkster/lite-signal": ">=1.6.0-preview",
+    "@zakkster/lite-raf": "^1.0.0"
+  },
+  "overrides": {
+    "@zakkster/lite-raf": {
+      "@zakkster/lite-signal": "$@zakkster/lite-signal"
+    }
+  },
+  "keywords": [
+    "reactive",
+    "signals",
+    "camera",
+    "follow",
+    "canvas2d",
+    "scene",
+    "gamedev",
+    "zero-gc",
+    "esm",
+    "lite-signal",
+    "lite-scene",
+    "lite-raf"
+  ],
+  "author": "Zahary Shinikchiev <shinikchiev@yahoo.com>",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/PeshoVurtoleta/lite-camera-max.git"
+  },
+  "homepage": "https://github.com/PeshoVurtoleta/lite-camera-max#readme",
+  "bugs": {
+    "url": "https://github.com/PeshoVurtoleta/lite-camera-max/issues",
+    "email": "shinikchiev@yahoo.com"
+  },
+  "funding": {
+    "type": "github",
+    "url": "https://github.com/sponsors/PeshoVurtoleta"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}
